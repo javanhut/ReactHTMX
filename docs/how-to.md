@@ -2,6 +2,18 @@
 
 These examples show common HTMX workflows using React-HTMX components.
 
+Most examples use the shorthand prop API:
+
+```tsx
+<HTMXForm hxPost="/save" hxTarget="#result" hxSwap="innerHTML" />
+```
+
+You can still group HTMX config with the `htmx` prop when that reads better:
+
+```tsx
+<HTMXForm htmx={{ post: '/save', target: '#result', swap: 'innerHTML' }} />
+```
+
 ## Submit a Form and Swap the Response
 
 Use `HTMXForm` when the server returns HTML that should replace part of the page.
@@ -13,11 +25,9 @@ export function SignupForm() {
   return (
     <>
       <HTMXForm
-        htmx={{
-          post: '/signup',
-          target: '#signup-result',
-          swap: 'innerHTML',
-        }}
+        hxPost="/signup"
+        hxTarget="#signup-result"
+        hxSwap="innerHTML"
       >
         <label>
           Email
@@ -43,12 +53,10 @@ import { HTMXDiv } from 'reacthtmx';
 export function AccountSummary() {
   return (
     <HTMXDiv
-      htmx={{
-        get: '/account/summary',
-        trigger: 'load',
-        target: '#account-summary',
-        swap: 'innerHTML',
-      }}
+      hxGet="/account/summary"
+      hxTrigger="load"
+      hxTarget="#account-summary"
+      hxSwap="innerHTML"
     >
       <div id="account-summary" />
     </HTMXDiv>
@@ -70,12 +78,10 @@ export function SearchBox() {
         name="q"
         type="search"
         placeholder="Search"
-        htmx={{
-          get: '/search',
-          trigger: 'keyup changed delay:300ms',
-          target: '#search-results',
-          swap: 'innerHTML',
-        }}
+        hxGet="/search"
+        hxTrigger="keyup changed delay:300ms"
+        hxTarget="#search-results"
+        hxSwap="innerHTML"
       />
 
       <div id="search-results" />
@@ -95,13 +101,11 @@ export function ArchiveButton({ id }: { id: string }) {
   return (
     <HTMXButton
       type="button"
-      htmx={{
-        post: `/messages/${id}/archive`,
-        target: `#message-${id}`,
-        swap: 'outerHTML',
-        vals: { source: 'inbox' },
-        headers: { 'X-Requested-From': 'reacthtmx' },
-      }}
+      hxPost={`/messages/${id}/archive`}
+      hxTarget={`#message-${id}`}
+      hxSwap="outerHTML"
+      hxVals={{ source: 'inbox' }}
+      hxHeaders={{ 'X-Requested-From': 'reacthtmx' }}
     >
       Archive
     </HTMXButton>
@@ -120,12 +124,10 @@ export function DeleteButton({ id }: { id: string }) {
   return (
     <HTMXButton
       type="button"
-      htmx={{
-        delete: `/posts/${id}`,
-        target: `#post-${id}`,
-        swap: 'outerHTML',
-        confirm: 'Delete this post?',
-      }}
+      hxDelete={`/posts/${id}`}
+      hxTarget={`#post-${id}`}
+      hxSwap="outerHTML"
+      hxConfirm="Delete this post?"
     >
       Delete
     </HTMXButton>
@@ -135,7 +137,7 @@ export function DeleteButton({ id }: { id: string }) {
 
 ## Use Out-of-Band Swaps
 
-If your server returns out-of-band fragments, use the same HTMX attributes through the `htmx` prop.
+If your server returns out-of-band fragments, use the same HTMX attributes through shorthand props or the grouped `htmx` prop.
 
 ```tsx
 import { HTMXButton } from 'reacthtmx';
@@ -144,12 +146,10 @@ export function SaveToolbar() {
   return (
     <HTMXButton
       type="button"
-      htmx={{
-        post: '/draft/save',
-        target: '#draft-status',
-        swap: 'innerHTML',
-        selectOob: '#notification-count',
-      }}
+      hxPost="/draft/save"
+      hxTarget="#draft-status"
+      hxSwap="innerHTML"
+      hxSelectOob="#notification-count"
     >
       Save draft
     </HTMXButton>
@@ -167,10 +167,8 @@ import { HTMXForm } from 'reacthtmx';
 export function ProfileForm() {
   return (
     <HTMXForm
-      htmx={{
-        put: '/profile',
-        target: '#profile-status',
-      }}
+      hxPut="/profile"
+      hxTarget="#profile-status"
       onHtmxBeforeRequest={() => {
         console.log('Saving profile');
       }}
@@ -236,11 +234,9 @@ export function FeedItem({ id }: { id: string }) {
   return (
     <HTMXArticle
       id={`feed-item-${id}`}
-      htmx={{
-        get: `/feed/${id}`,
-        trigger: 'revealed',
-        swap: 'outerHTML',
-      }}
+      hxGet={`/feed/${id}`}
+      hxTrigger="revealed"
+      hxSwap="outerHTML"
     />
   );
 }

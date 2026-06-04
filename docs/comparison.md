@@ -13,17 +13,15 @@ Traditional HTMX puts behavior directly in HTML attributes:
 </form>
 ```
 
-React-HTMX puts the same behavior in a typed `htmx` prop:
+React-HTMX puts the same behavior in typed React props:
 
 ```tsx
 import { HTMXForm } from 'reacthtmx';
 
 <HTMXForm
-  htmx={{
-    post: '/signup',
-    target: '#signup-result',
-    swap: 'innerHTML',
-  }}
+  hxPost="/signup"
+  hxTarget="#signup-result"
+  hxSwap="innerHTML"
 >
   <input name="email" type="email" required />
   <button type="submit">Join</button>
@@ -34,7 +32,7 @@ import { HTMXForm } from 'reacthtmx';
 
 | Area | Traditional HTMX | React-HTMX |
 | :--- | :--- | :--- |
-| Attribute syntax | `hx-post`, `hx-target`, `hx-swap` | `htmx={{ post, target, swap }}` |
+| Attribute syntax | `hx-post`, `hx-target`, `hx-swap` | `hxPost`, `hxTarget`, `hxSwap` or `htmx={{ ... }}` |
 | Type checking | String attributes only | TypeScript definitions for supported config keys |
 | Event listeners | `addEventListener('htmx:afterRequest', handler)` | `onHtmxAfterRequest={handler}` |
 | Global events | Add/remove DOM listeners manually | `useHtmxEvent('htmx:afterRequest', handler)` |
@@ -44,31 +42,29 @@ import { HTMXForm } from 'reacthtmx';
 
 ## Attribute Mapping
 
-React-HTMX maps camelCase config keys to kebab-case HTMX attributes.
+React-HTMX maps `hx*` shorthand props and camelCase grouped config keys to kebab-case HTMX attributes.
 
 | React-HTMX | Traditional HTMX |
 | :--- | :--- |
-| `htmx={{ get: '/items' }}` | `hx-get="/items"` |
-| `htmx={{ post: '/items' }}` | `hx-post="/items"` |
-| `htmx={{ put: '/items/1' }}` | `hx-put="/items/1"` |
-| `htmx={{ patch: '/items/1' }}` | `hx-patch="/items/1"` |
-| `htmx={{ delete: '/items/1' }}` | `hx-delete="/items/1"` |
-| `htmx={{ target: '#result' }}` | `hx-target="#result"` |
-| `htmx={{ swap: 'outerHTML' }}` | `hx-swap="outerHTML"` |
-| `htmx={{ pushUrl: true }}` | `hx-push-url="true"` |
-| `htmx={{ selectOob: '#alerts' }}` | `hx-select-oob="#alerts"` |
-| `htmx={{ wsConnect: '/ws' }}` | `hx-ws-connect="/ws"` |
-| `htmx={{ sseConnect: '/events' }}` | `hx-sse-connect="/events"` |
+| `hxGet="/items"` | `hx-get="/items"` |
+| `hxPost="/items"` | `hx-post="/items"` |
+| `hxPut="/items/1"` | `hx-put="/items/1"` |
+| `hxPatch="/items/1"` | `hx-patch="/items/1"` |
+| `hxDelete="/items/1"` | `hx-delete="/items/1"` |
+| `hxTarget="#result"` | `hx-target="#result"` |
+| `hxSwap="outerHTML"` | `hx-swap="outerHTML"` |
+| `hxPushUrl={true}` | `hx-push-url="true"` |
+| `hxSelectOob="#alerts"` | `hx-select-oob="#alerts"` |
+| `hxWsConnect="/ws"` | `hx-ws-connect="/ws"` |
+| `hxSseConnect="/events"` | `hx-sse-connect="/events"` |
 
 Objects are serialized for attributes such as `hx-vals` and `hx-headers`.
 
 ```tsx
 <HTMXButton
-  htmx={{
-    post: '/archive',
-    vals: { source: 'inbox' },
-    headers: { 'X-Requested-From': 'reacthtmx' },
-  }}
+  hxPost="/archive"
+  hxVals={{ source: 'inbox' }}
+  hxHeaders={{ 'X-Requested-From': 'reacthtmx' }}
 >
   Archive
 </HTMXButton>
@@ -103,7 +99,8 @@ React-HTMX:
 ```tsx
 <HTMXForm
   id="signup-form"
-  htmx={{ post: '/signup', target: '#signup-result' }}
+  hxPost="/signup"
+  hxTarget="#signup-result"
   onHtmxAfterRequest={(event) => {
     console.log(event);
   }}
@@ -137,7 +134,36 @@ htmx.process(element);
 React-HTMX calls `htmx.process()` for the wrapped element after React mounts it, and again when the generated `hx-*` attributes change.
 
 ```tsx
-<HTMXDiv htmx={{ get: '/panel', trigger: 'load' }} />
+<HTMXDiv hxGet="/panel" hxTrigger="load" />
+```
+
+## Shorthand Props vs Grouped Config
+
+Use shorthand props for common inline behavior:
+
+```tsx
+<HTMXForm hxPost="/save" hxTarget="#result" hxSwap="innerHTML" />
+```
+
+Use the grouped `htmx` prop when you prefer one object, especially for config objects built elsewhere:
+
+```tsx
+const saveConfig = {
+  post: '/save',
+  target: '#result',
+  swap: 'innerHTML',
+};
+
+<HTMXForm htmx={saveConfig} />
+```
+
+If both styles set the same attribute, the shorthand prop wins:
+
+```tsx
+<HTMXForm
+  htmx={{ post: '/from-config' }}
+  hxPost="/from-prop"
+/>
 ```
 
 ## When to Use Traditional HTMX

@@ -1,4 +1,37 @@
-import type { HtmxConfig } from './types';
+import type { HtmxConfig, HtmxProps } from './types';
+
+const htmxPropToConfigKey: Record<keyof HtmxProps, keyof HtmxConfig> = {
+  hxGet: 'get',
+  hxPost: 'post',
+  hxPut: 'put',
+  hxPatch: 'patch',
+  hxDelete: 'delete',
+  hxTarget: 'target',
+  hxSwap: 'swap',
+  hxTrigger: 'trigger',
+  hxSelect: 'select',
+  hxPushUrl: 'pushUrl',
+  hxConfirm: 'confirm',
+  hxDisable: 'disable',
+  hxEncoding: 'encoding',
+  hxExt: 'ext',
+  hxHeaders: 'headers',
+  hxVals: 'vals',
+  hxIndicator: 'indicator',
+  hxParams: 'params',
+  hxBoost: 'boost',
+  hxOn: 'on',
+  hxPushHistory: 'pushHistory',
+  hxReplaceUrl: 'replaceUrl',
+  hxSelectOob: 'selectOob',
+  hxSync: 'sync',
+  hxValidate: 'validate',
+  hxVars: 'vars',
+  hxWsConnect: 'wsConnect',
+  hxWsSend: 'wsSend',
+  hxSseConnect: 'sseConnect',
+  hxSseSwap: 'sseSwap',
+};
 
 /**
  * Converts camelCase keys to kebab-case.
@@ -34,6 +67,24 @@ export function parseHtmxConfig(config?: HtmxConfig): Record<string, string> {
   }
 
   return attrs;
+}
+
+export function getHtmxPropConfigKey(propName: string): keyof HtmxConfig | null {
+  return propName in htmxPropToConfigKey
+    ? htmxPropToConfigKey[propName as keyof HtmxProps]
+    : null;
+}
+
+export function parseHtmxProps(props: Record<string, unknown>): Record<string, string> {
+  const config = Object.entries(props).reduce((acc, [propName, value]) => {
+    const configKey = getHtmxPropConfigKey(propName);
+    if (configKey) {
+      acc[configKey] = value as never;
+    }
+    return acc;
+  }, {} as HtmxConfig);
+
+  return parseHtmxConfig(config);
 }
 
 /**

@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useImperativeHandle, forwardRef, useMemo } from 'react';
 import htmx from 'htmx.org';
-import type { HtmxConfig, HtmxEventHandler, HtmxEvents } from './types';
-import { parseHtmxConfig, getHtmxEventName } from './utils';
+import type { HtmxConfig, HtmxEventHandler, HtmxEvents, HtmxProps } from './types';
+import { parseHtmxConfig, parseHtmxProps, getHtmxEventName, getHtmxPropConfigKey } from './utils';
 
 export type HTMXProps<T> = T & {
   htmx?: HtmxConfig;
-} & HtmxEvents;
+} & HtmxProps & HtmxEvents;
 
 export function createHTMXComponent<
   TTag extends keyof React.JSX.IntrinsicElements & string,
@@ -31,13 +31,16 @@ export function createHTMXComponent<
       const eventNamesKey = eventNames.join('|');
       const filteredProps = useMemo(() => {
         return Object.entries(props).reduce((acc, [key, value]) => {
-          if (!getHtmxEventName(key)) {
+          if (!getHtmxEventName(key) && !getHtmxPropConfigKey(key)) {
             acc[key] = value;
           }
           return acc;
         }, {} as Record<string, unknown>);
       }, [props]);
-      const htmxAttrs = parseHtmxConfig(htmxConfig);
+      const htmxAttrs = {
+        ...parseHtmxConfig(htmxConfig),
+        ...parseHtmxProps(props),
+      };
       const htmxAttrsKey = JSON.stringify(htmxAttrs);
 
       eventHandlersRef.current = eventEntries.reduce((handlers, { name, handler }) => {
