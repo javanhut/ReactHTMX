@@ -10,7 +10,7 @@ export type HtmxMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 export function useHtmxEvent<TEvent extends Event = CustomEvent>(
   eventName: string,
   handler: HtmxEventHandler<TEvent>,
-  target?: EventTarget
+  target?: EventTarget,
 ) {
   useEffect(() => {
     const resolvedTarget = target ?? document.body;
@@ -30,11 +30,7 @@ export function useHtmx() {
    * Triggers an HTMX AJAX request.
    * Equivalent to htmx.ajax(method, url, context)
    */
-  const ajax = (
-    method: HtmxMethod,
-    url: string,
-    context?: any
-  ) => {
+  const ajax = (method: HtmxMethod, url: string, context?: any) => {
     return htmx.ajax(method, url, context);
   };
 

@@ -38,11 +38,7 @@ Use them in JSX:
 export function SignupForm() {
   return (
     <>
-      <HTMXForm
-        hxPost="/signup"
-        hxTarget="#signup-result"
-        hxSwap="innerHTML"
-      >
+      <HTMXForm hxPost="/signup" hxTarget="#signup-result" hxSwap="innerHTML">
         <input name="email" type="email" required />
         <HTMXButton type="submit">Join</HTMXButton>
       </HTMXForm>
@@ -65,7 +61,7 @@ import { SignupForm } from './SignupForm';
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <SignupForm />
-  </React.StrictMode>
+  </React.StrictMode>,
 );
 ```
 

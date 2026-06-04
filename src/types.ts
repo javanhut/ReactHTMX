@@ -99,9 +99,12 @@ export type HtmxEventDetail = {
   [key: string]: unknown;
 };
 
-export type HtmxEvent<TDetail extends HtmxEventDetail = HtmxEventDetail> = CustomEvent<TDetail>;
+export type HtmxEvent<TDetail extends HtmxEventDetail = HtmxEventDetail> =
+  CustomEvent<TDetail>;
 
-export type HtmxEventHandler<TEvent extends Event = HtmxEvent> = (event: TEvent) => void;
+export type HtmxEventHandler<TEvent extends Event = HtmxEvent> = (
+  event: TEvent,
+) => void;
 
 export type HtmxEvents = {
   onHtmxAfterOnLoad?: HtmxEventHandler;

@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+dist/
+out/
+build/
+lib/
+types/
+bun.lock
+*.tgz
+*.tar.gz

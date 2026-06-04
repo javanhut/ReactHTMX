@@ -37,7 +37,7 @@ const htmxPropToConfigKey: Record<keyof HtmxProps, keyof HtmxConfig> = {
  * Converts camelCase keys to kebab-case.
  */
 export function toKebabCase(str: string) {
-  return str.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+  return str.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
 /**
@@ -69,13 +69,17 @@ export function parseHtmxConfig(config?: HtmxConfig): Record<string, string> {
   return attrs;
 }
 
-export function getHtmxPropConfigKey(propName: string): keyof HtmxConfig | null {
+export function getHtmxPropConfigKey(
+  propName: string,
+): keyof HtmxConfig | null {
   return propName in htmxPropToConfigKey
     ? htmxPropToConfigKey[propName as keyof HtmxProps]
     : null;
 }
 
-export function parseHtmxProps(props: Record<string, unknown>): Record<string, string> {
+export function parseHtmxProps(
+  props: Record<string, unknown>,
+): Record<string, string> {
   const config = Object.entries(props).reduce((acc, [propName, value]) => {
     const configKey = getHtmxPropConfigKey(propName);
     if (configKey) {
@@ -95,11 +99,11 @@ export function parseHtmxProps(props: Record<string, unknown>): Record<string, s
  */
 export function getHtmxEventName(propName: string): string | null {
   if (!propName.startsWith('onHtmx')) return null;
-  
+
   // onHtmxAfterRequest -> afterRequest
   const name = propName.slice(6);
   if (!name) return null;
-  
+
   // lowercase the first letter: afterRequest -> htmx:afterRequest
   return `htmx:${name.charAt(0).toLowerCase()}${name.slice(1)}`;
 }

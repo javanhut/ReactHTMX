@@ -24,11 +24,7 @@ import { HTMXForm } from 'reacthtmx';
 export function SignupForm() {
   return (
     <>
-      <HTMXForm
-        hxPost="/signup"
-        hxTarget="#signup-result"
-        hxSwap="innerHTML"
-      >
+      <HTMXForm hxPost="/signup" hxTarget="#signup-result" hxSwap="innerHTML">
         <label>
           Email
           <input name="email" type="email" required />

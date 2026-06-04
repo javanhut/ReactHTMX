@@ -1,5 +1,5 @@
-import { mock } from "bun:test";
-import { Window } from "happy-dom";
+import { mock } from 'bun:test';
+import { Window } from 'happy-dom';
 
 const window = new Window();
 
@@ -17,10 +17,12 @@ export const mockHtmx = {
   process: mock(() => {}),
   on: mock(() => {}),
   off: mock(() => {}),
-  ajax: mock((method: string, url: string, context: any) => Promise.resolve({ method, url, context })),
+  ajax: mock((method: string, url: string, context: any) =>
+    Promise.resolve({ method, url, context }),
+  ),
 };
 
-mock.module("htmx.org", () => {
+mock.module('htmx.org', () => {
   return {
     default: mockHtmx,
   };

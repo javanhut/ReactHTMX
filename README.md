@@ -41,7 +41,7 @@ React-HTMX maps React props to HTMX attributes:
 ```tsx
 import { HTMXForm } from 'reacthtmx';
 
-<HTMXForm hxPost="/signup" hxTarget="#result" hxSwap="innerHTML" />
+<HTMXForm hxPost="/signup" hxTarget="#result" hxSwap="innerHTML" />;
 ```
 
 For grouped config, use the `htmx` prop:
@@ -84,6 +84,12 @@ export function SignupForm() {
 
 ```bash
 bun install
+bun run format
+bun run format:check
 bun test
+bun run test:jest
+bun run coverage
 bun run typecheck
 ```
+
+The repository includes a Husky pre-commit hook that runs formatting checks, Bun tests, Jest tests, and TypeScript typechecking before a commit.

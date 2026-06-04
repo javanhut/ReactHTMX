@@ -32,11 +32,7 @@ Each component accepts normal React props for that element, plus:
 Shorthand props are the recommended API for common inline HTMX behavior.
 
 ```tsx
-<HTMXForm
-  hxPost="/save"
-  hxTarget="#result"
-  hxSwap="innerHTML"
-/>
+<HTMXForm hxPost="/save" hxTarget="#result" hxSwap="innerHTML" />
 ```
 
 Common shorthand props:
@@ -85,10 +81,7 @@ The `htmx` prop maps supported keys to `hx-*` attributes. It is useful when you 
 If shorthand props and `htmx` set the same attribute, the shorthand prop wins.
 
 ```tsx
-<HTMXDiv
-  htmx={{ get: '/from-config' }}
-  hxGet="/from-prop"
-/>
+<HTMXDiv htmx={{ get: '/from-config' }} hxGet="/from-prop" />
 ```
 
 Common keys:
@@ -185,7 +178,9 @@ export function SavePanel({ title, hxPost, hxTarget }: SavePanelProps) {
   return (
     <section>
       <h2>{title}</h2>
-      <button hx-post={hxPost} hx-target={hxTarget}>Save</button>
+      <button hx-post={hxPost} hx-target={hxTarget}>
+        Save
+      </button>
     </section>
   );
 }

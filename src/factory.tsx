@@ -1,95 +1,123 @@
-import React, { useEffect, useRef, useImperativeHandle, forwardRef, useMemo } from 'react';
+import React, {
+  useEffect,
+  useRef,
+  useImperativeHandle,
+  forwardRef,
+  useMemo,
+} from 'react';
 import htmx from 'htmx.org';
-import type { HtmxConfig, HtmxEventHandler, HtmxEvents, HtmxProps } from './types';
-import { parseHtmxConfig, parseHtmxProps, getHtmxEventName, getHtmxPropConfigKey } from './utils';
+import type {
+  HtmxConfig,
+  HtmxEventHandler,
+  HtmxEvents,
+  HtmxProps,
+} from './types';
+import {
+  parseHtmxConfig,
+  parseHtmxProps,
+  getHtmxEventName,
+  getHtmxPropConfigKey,
+} from './utils';
 
 export type HTMXProps<T> = T & {
   htmx?: HtmxConfig;
-} & HtmxProps & HtmxEvents;
+} & HtmxProps &
+  HtmxEvents;
 
 export function createHTMXComponent<
   TTag extends keyof React.JSX.IntrinsicElements & string,
-  TElement = TTag extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[TTag] : HTMLElement
+  TElement = TTag extends keyof HTMLElementTagNameMap
+    ? HTMLElementTagNameMap[TTag]
+    : HTMLElement,
 >(tag: TTag) {
-  const Component = forwardRef<TElement, HTMXProps<React.JSX.IntrinsicElements[TTag]>>(
-    ({ htmx: htmxConfig, children, ...props }, ref) => {
-      const elementRef = useRef<TElement>(null);
-      const eventHandlersRef = useRef<Record<string, HtmxEventHandler>>({});
-      const eventEntries = useMemo(() => {
-        return Object.entries(props)
-          .map(([propName, handler]) => ({
-            name: getHtmxEventName(propName),
-            handler,
-          }))
-          .filter((entry): entry is { name: string; handler: HtmxEventHandler } => {
+  const Component = forwardRef<
+    TElement,
+    HTMXProps<React.JSX.IntrinsicElements[TTag]>
+  >(({ htmx: htmxConfig, children, ...props }, ref) => {
+    const elementRef = useRef<TElement>(null);
+    const eventHandlersRef = useRef<Record<string, HtmxEventHandler>>({});
+    const eventEntries = useMemo(() => {
+      return Object.entries(props)
+        .map(([propName, handler]) => ({
+          name: getHtmxEventName(propName),
+          handler,
+        }))
+        .filter(
+          (entry): entry is { name: string; handler: HtmxEventHandler } => {
             return Boolean(entry.name) && typeof entry.handler === 'function';
-          });
-      }, [props]);
-      const eventNames = useMemo(() => {
-        return Array.from(new Set(eventEntries.map(({ name }) => name))).sort();
-      }, [eventEntries]);
-      const eventNamesKey = eventNames.join('|');
-      const filteredProps = useMemo(() => {
-        return Object.entries(props).reduce((acc, [key, value]) => {
+          },
+        );
+    }, [props]);
+    const eventNames = useMemo(() => {
+      return Array.from(new Set(eventEntries.map(({ name }) => name))).sort();
+    }, [eventEntries]);
+    const eventNamesKey = eventNames.join('|');
+    const filteredProps = useMemo(() => {
+      return Object.entries(props).reduce(
+        (acc, [key, value]) => {
           if (!getHtmxEventName(key) && !getHtmxPropConfigKey(key)) {
             acc[key] = value;
           }
           return acc;
-        }, {} as Record<string, unknown>);
-      }, [props]);
-      const htmxAttrs = {
-        ...parseHtmxConfig(htmxConfig),
-        ...parseHtmxProps(props),
-      };
-      const htmxAttrsKey = JSON.stringify(htmxAttrs);
+        },
+        {} as Record<string, unknown>,
+      );
+    }, [props]);
+    const htmxAttrs = {
+      ...parseHtmxConfig(htmxConfig),
+      ...parseHtmxProps(props),
+    };
+    const htmxAttrsKey = JSON.stringify(htmxAttrs);
 
-      eventHandlersRef.current = eventEntries.reduce((handlers, { name, handler }) => {
+    eventHandlersRef.current = eventEntries.reduce(
+      (handlers, { name, handler }) => {
         handlers[name] = handler;
         return handlers;
-      }, {} as Record<string, HtmxEventHandler>);
-      
-      // Use useImperativeHandle to support both the passed ref and our internal ref
-      useImperativeHandle(ref, () => elementRef.current as TElement);
+      },
+      {} as Record<string, HtmxEventHandler>,
+    );
 
-      // Effect to process the element with HTMX when it mounts or when config changes
-      useEffect(() => {
-        const el = elementRef.current;
-        if (el instanceof HTMLElement) {
-          htmx.process(el);
-        }
-      }, [htmxAttrsKey]);
+    // Use useImperativeHandle to support both the passed ref and our internal ref
+    useImperativeHandle(ref, () => elementRef.current as TElement);
 
-      // Effect to manage HTMX event listeners
-      useEffect(() => {
-        const el = elementRef.current;
-        if (!(el instanceof HTMLElement)) return;
+    // Effect to process the element with HTMX when it mounts or when config changes
+    useEffect(() => {
+      const el = elementRef.current;
+      if (el instanceof HTMLElement) {
+        htmx.process(el);
+      }
+    }, [htmxAttrsKey]);
 
-        const listeners = eventNames.map((name) => {
-          const listener = (event: Event) => {
-            eventHandlersRef.current[name]?.(event as CustomEvent);
-          };
-          el.addEventListener(name, listener);
-          return { name, listener };
-        });
+    // Effect to manage HTMX event listeners
+    useEffect(() => {
+      const el = elementRef.current;
+      if (!(el instanceof HTMLElement)) return;
 
-        return () => {
-          listeners.forEach(({ name, listener }) => {
-            el.removeEventListener(name, listener);
-          });
+      const listeners = eventNames.map((name) => {
+        const listener = (event: Event) => {
+          eventHandlersRef.current[name]?.(event as CustomEvent);
         };
-      }, [eventNamesKey]);
+        el.addEventListener(name, listener);
+        return { name, listener };
+      });
 
-      return React.createElement(
-        tag as string,
-        {
-          ...filteredProps,
-          ...htmxAttrs,
-          ref: elementRef,
-        },
-        children
-      );
-    }
-  );
+      return () => {
+        listeners.forEach(({ name, listener }) => {
+          el.removeEventListener(name, listener);
+        });
+      };
+    }, [eventNamesKey]);
+
+    return React.createElement(
+      tag as string,
+      {
+        ...filteredProps,
+        ...htmxAttrs,
+        ref: elementRef,
+      },
+      children,
+    );
+  });
 
   Component.displayName = `HTMX${tag.charAt(0).toUpperCase()}${tag.slice(1)}`;
   return Component;

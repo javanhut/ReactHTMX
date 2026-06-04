@@ -8,7 +8,7 @@ Traditional HTMX puts behavior directly in HTML attributes:
 
 ```html
 <form hx-post="/signup" hx-target="#signup-result" hx-swap="innerHTML">
-  <input name="email" type="email" required>
+  <input name="email" type="email" required />
   <button type="submit">Join</button>
 </form>
 ```
@@ -18,44 +18,40 @@ React-HTMX puts the same behavior in typed React props:
 ```tsx
 import { HTMXForm } from 'reacthtmx';
 
-<HTMXForm
-  hxPost="/signup"
-  hxTarget="#signup-result"
-  hxSwap="innerHTML"
->
+<HTMXForm hxPost="/signup" hxTarget="#signup-result" hxSwap="innerHTML">
   <input name="email" type="email" required />
   <button type="submit">Join</button>
-</HTMXForm>
+</HTMXForm>;
 ```
 
 ## Feature Comparison
 
-| Area | Traditional HTMX | React-HTMX |
-| :--- | :--- | :--- |
-| Attribute syntax | `hx-post`, `hx-target`, `hx-swap` | `hxPost`, `hxTarget`, `hxSwap` or `htmx={{ ... }}` |
-| Type checking | String attributes only | TypeScript definitions for supported config keys |
-| Event listeners | `addEventListener('htmx:afterRequest', handler)` | `onHtmxAfterRequest={handler}` |
-| Global events | Add/remove DOM listeners manually | `useHtmxEvent('htmx:afterRequest', handler)` |
-| Dynamic React rendering | Often requires manual `htmx.process()` | Wrapper processes the mounted element |
-| Escape hatch | Direct `htmx` import | `useHtmx().htmx` |
-| Server contract | Server returns HTML | Server returns HTML |
+| Area                    | Traditional HTMX                                 | React-HTMX                                         |
+| :---------------------- | :----------------------------------------------- | :------------------------------------------------- |
+| Attribute syntax        | `hx-post`, `hx-target`, `hx-swap`                | `hxPost`, `hxTarget`, `hxSwap` or `htmx={{ ... }}` |
+| Type checking           | String attributes only                           | TypeScript definitions for supported config keys   |
+| Event listeners         | `addEventListener('htmx:afterRequest', handler)` | `onHtmxAfterRequest={handler}`                     |
+| Global events           | Add/remove DOM listeners manually                | `useHtmxEvent('htmx:afterRequest', handler)`       |
+| Dynamic React rendering | Often requires manual `htmx.process()`           | Wrapper processes the mounted element              |
+| Escape hatch            | Direct `htmx` import                             | `useHtmx().htmx`                                   |
+| Server contract         | Server returns HTML                              | Server returns HTML                                |
 
 ## Attribute Mapping
 
 React-HTMX maps `hx*` shorthand props and camelCase grouped config keys to kebab-case HTMX attributes.
 
-| React-HTMX | Traditional HTMX |
-| :--- | :--- |
-| `hxGet="/items"` | `hx-get="/items"` |
-| `hxPost="/items"` | `hx-post="/items"` |
-| `hxPut="/items/1"` | `hx-put="/items/1"` |
-| `hxPatch="/items/1"` | `hx-patch="/items/1"` |
-| `hxDelete="/items/1"` | `hx-delete="/items/1"` |
-| `hxTarget="#result"` | `hx-target="#result"` |
-| `hxSwap="outerHTML"` | `hx-swap="outerHTML"` |
-| `hxPushUrl={true}` | `hx-push-url="true"` |
-| `hxSelectOob="#alerts"` | `hx-select-oob="#alerts"` |
-| `hxWsConnect="/ws"` | `hx-ws-connect="/ws"` |
+| React-HTMX               | Traditional HTMX           |
+| :----------------------- | :------------------------- |
+| `hxGet="/items"`         | `hx-get="/items"`          |
+| `hxPost="/items"`        | `hx-post="/items"`         |
+| `hxPut="/items/1"`       | `hx-put="/items/1"`        |
+| `hxPatch="/items/1"`     | `hx-patch="/items/1"`      |
+| `hxDelete="/items/1"`    | `hx-delete="/items/1"`     |
+| `hxTarget="#result"`     | `hx-target="#result"`      |
+| `hxSwap="outerHTML"`     | `hx-swap="outerHTML"`      |
+| `hxPushUrl={true}`       | `hx-push-url="true"`       |
+| `hxSelectOob="#alerts"`  | `hx-select-oob="#alerts"`  |
+| `hxWsConnect="/ws"`      | `hx-ws-connect="/ws"`      |
 | `hxSseConnect="/events"` | `hx-sse-connect="/events"` |
 
 Objects are serialized for attributes such as `hx-vals` and `hx-headers`.
@@ -154,16 +150,13 @@ const saveConfig = {
   swap: 'innerHTML',
 };
 
-<HTMXForm htmx={saveConfig} />
+<HTMXForm htmx={saveConfig} />;
 ```
 
 If both styles set the same attribute, the shorthand prop wins:
 
 ```tsx
-<HTMXForm
-  htmx={{ post: '/from-config' }}
-  hxPost="/from-prop"
-/>
+<HTMXForm htmx={{ post: '/from-config' }} hxPost="/from-prop" />
 ```
 
 ## When to Use Traditional HTMX
