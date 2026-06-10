@@ -5,7 +5,7 @@ import React, {
   forwardRef,
   useMemo,
 } from 'react';
-import htmx from 'htmx.org';
+import { loadHtmx } from './loader';
 import type {
   HtmxConfig,
   HtmxEventHandler,
@@ -83,9 +83,14 @@ export function createHTMXComponent<
     // Effect to process the element with HTMX when it mounts or when config changes
     useEffect(() => {
       const el = elementRef.current;
-      if (el instanceof HTMLElement) {
-        htmx.process(el);
-      }
+      if (!(el instanceof HTMLElement)) return;
+      let cancelled = false;
+      loadHtmx()?.then((htmx) => {
+        if (!cancelled) htmx.process(el);
+      });
+      return () => {
+        cancelled = true;
+      };
     }, [htmxAttrsKey]);
 
     // Effect to manage HTMX event listeners
@@ -121,4 +126,33 @@ export function createHTMXComponent<
 
   Component.displayName = `HTMX${tag.charAt(0).toUpperCase()}${tag.slice(1)}`;
   return Component;
+}
+
+const componentCache = new Map<string, React.ElementType>();
+
+export type PolymorphicHTMXProps<
+  TTag extends keyof React.JSX.IntrinsicElements,
+> = HTMXProps<React.JSX.IntrinsicElements[TTag]> & {
+  /** The element to render. Defaults to 'div'. */
+  as?: TTag;
+};
+
+/**
+ * A polymorphic HTMX component that renders any HTML element via the
+ * `as` prop, so you are not limited to the pre-built wrappers.
+ *
+ * ```tsx
+ * <HTMX as="article" hxGet="/article/1" hxTrigger="revealed" />
+ * ```
+ */
+export function HTMX<
+  TTag extends keyof React.JSX.IntrinsicElements & string = 'div',
+>({ as, ...props }: PolymorphicHTMXProps<TTag>) {
+  const tag = (as ?? 'div') as TTag;
+  let Component = componentCache.get(tag);
+  if (!Component) {
+    Component = createHTMXComponent(tag) as React.ElementType;
+    componentCache.set(tag, Component);
+  }
+  return React.createElement(Component, props as Record<string, unknown>);
 }

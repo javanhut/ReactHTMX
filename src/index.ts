@@ -4,6 +4,8 @@ export * from './types';
 export * from './factory';
 export * from './utils';
 export * from './hooks';
+export * from './boundary';
+export * from './loader';
 
 // Common HTMX-enabled components
 export const HTMXForm = createHTMXComponent('form');

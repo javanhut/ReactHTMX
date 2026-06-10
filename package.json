@@ -3,26 +3,27 @@
   "version": "0.1.0",
   "description": "A lightweight React wrapper for HTMX with typed props and React-style HTMX events.",
   "type": "module",
-  "module": "./index.ts",
-  "types": "./index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./index.ts",
-      "import": "./index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "files": [
     "README.md",
     "docs",
-    "index.ts",
-    "src/factory.tsx",
-    "src/hooks.ts",
-    "src/index.ts",
-    "src/types.ts",
-    "src/utils.ts"
+    "dist"
   ],
   "scripts": {
     "prepare": "node -e \"try{require('child_process').execSync('husky',{stdio:'ignore'})}catch{}\"",
+    "build": "bun run build:js && bun run build:types",
+    "build:js": "bun build index.ts --outdir dist --target browser --sourcemap=linked --external react --external react-dom --external react/jsx-runtime --external react/jsx-dev-runtime --external htmx.org",
+    "build:types": "tsc -p tsconfig.build.json",
     "test": "bun test src",
     "test:bun": "bun test src",
     "test:jest": "jest",
@@ -30,7 +31,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "bun run format:check && bun run test:bun && bun run coverage && bun run typecheck"
+    "prepublishOnly": "bun run format:check && bun run test:bun && bun run coverage && bun run typecheck && bun run build"
   },
   "dependencies": {
     "htmx.org": "^2.0.0"

@@ -27,6 +27,46 @@ Each component accepts normal React props for that element, plus:
 - shorthand HTMX props such as `hxPost`, `hxTarget`, and `hxSwap`
 - React-style HTMX event props such as `onHtmxAfterRequest`
 
+## `HTMX` (polymorphic)
+
+Renders any HTML element with the full React-HTMX prop surface via the `as`
+prop (defaults to `div`). Use it for elements without a prebuilt wrapper.
+
+```tsx
+import { HTMX } from 'reacthtmx';
+
+<HTMX as="article" hxGet="/article/1" hxTrigger="revealed" />;
+```
+
+## `HtmxBoundary`
+
+A `div` whose contents React renders exactly once and never reconciles
+again, making it a safe target for HTMX swaps inside a React tree. Without
+a boundary, a parent re-render makes React reconcile the container's
+children and discard whatever HTMX swapped in.
+
+```tsx
+import { HTMXButton, HtmxBoundary } from 'reacthtmx';
+
+<HTMXButton hxGet="/fragment" hxTarget="#panel">Load</HTMXButton>
+<HtmxBoundary
+  id="panel"
+  initialHTML="<p>Nothing loaded yet</p>"
+  onHtmxAfterSwap={(event) => console.log('swapped', event.detail)}
+/>
+```
+
+Props:
+
+- `initialHTML?: string` — HTML rendered into the boundary on mount. After
+  mount, content is owned entirely by HTMX swaps.
+- `htmx?: HtmxConfig`, shorthand `hx*` props, and `onHtmx*` event props —
+  same as the prebuilt components.
+
+Because the boundary intentionally never re-renders, prop changes after
+mount are ignored. Pass a new `key` to force a remount when you need new
+props applied.
+
 ## Shorthand HTMX Props
 
 Shorthand props are the recommended API for common inline HTMX behavior.
@@ -255,20 +295,71 @@ import { useHtmx } from 'reacthtmx';
 const { htmx, ajax, process } = useHtmx();
 ```
 
+`htmx` is the HTMX instance once it has loaded in the browser, and
+`undefined` during SSR or before the lazy import resolves. The `ajax` and
+`process` helpers await the load internally, so they are always safe to
+call.
+
 ### `ajax(method, url, context?)`
 
-Calls `htmx.ajax`.
+Awaits the HTMX load, then calls `htmx.ajax`. Returns a promise.
 
 ```tsx
-ajax('post', '/refresh', { target: '#panel' });
+await ajax('post', '/refresh', { target: '#panel' });
 ```
 
 ### `process(target)`
 
-Calls `htmx.process`.
+Awaits the HTMX load, then calls `htmx.process`. Returns a promise.
 
 ```tsx
-process(document.body);
+await process(document.body);
+```
+
+## `useHtmxRequestState()`
+
+Tracks the HTMX request lifecycle of an element as React state. Attach the
+returned `ref` to the element that issues HTMX requests.
+
+```tsx
+import { HTMXForm, useHtmxRequestState } from 'reacthtmx';
+
+export function SaveForm() {
+  const { ref, loading, error } = useHtmxRequestState<HTMLFormElement>();
+
+  return (
+    <HTMXForm ref={ref} hxPost="/save" hxTarget="#result">
+      <button disabled={loading}>{loading ? 'Saving…' : 'Save'}</button>
+      {error && <p role="alert">Save failed: {error.message}</p>}
+      <div id="result" />
+    </HTMXForm>
+  );
+}
+```
+
+Returns:
+
+- `ref` — callback ref to attach to the requesting element
+- `loading: boolean` — true while a request from the element is in flight
+- `error: HtmxRequestError | null` — the last failure (`status`, `message`,
+  and the raw `event`), cleared when a new request starts
+
+Failures are reported for failed responses (`htmx:afterRequest` with
+`failed: true`), network errors (`htmx:sendError`), and timeouts
+(`htmx:timeout`).
+
+## `loadHtmx()` / `getHtmx()`
+
+React-HTMX loads HTMX lazily in the browser so that importing the library
+never crashes server rendering. `loadHtmx()` returns a promise for the
+HTMX instance in the browser and `undefined` on the server. `getHtmx()`
+returns the instance synchronously once loaded, otherwise `undefined`.
+
+```tsx
+import { loadHtmx } from 'reacthtmx';
+
+const htmx = await loadHtmx();
+htmx?.trigger('#panel', 'refresh');
 ```
 
 ## `useHtmxEvent(eventName, handler, target?)`

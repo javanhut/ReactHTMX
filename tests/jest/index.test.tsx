@@ -2,7 +2,15 @@ import React from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import htmx from 'htmx.org';
-import { HTMXDiv, HTMXForm, useHtmx, useHtmxEvent } from '../../src';
+import {
+  HTMX,
+  HTMXDiv,
+  HTMXForm,
+  HtmxBoundary,
+  useHtmx,
+  useHtmxEvent,
+  useHtmxRequestState,
+} from '../../src';
 import {
   getHtmxEventName,
   parseHtmxConfig,
@@ -37,11 +45,11 @@ describe('React-HTMX Jest coverage', () => {
     document.body.innerHTML = '';
   });
 
-  test('useHtmx exposes imperative helpers', () => {
+  test('useHtmx exposes imperative helpers', async () => {
     const { ajax, process, htmx } = useHtmx();
 
-    process(document.body);
-    ajax('post', '/save', { target: '#result' });
+    await process(document.body);
+    await ajax('post', '/save', { target: '#result' });
 
     expect(htmx).toBe(mockHtmx);
     expect(mockHtmx.process).toHaveBeenCalledWith(document.body);
@@ -127,6 +135,117 @@ describe('React-HTMX Jest coverage', () => {
       new CustomEvent('htmx:afterRequest'),
     );
     expect(onAfterRequest).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  test('HTMX polymorphic component renders any element with hx attributes', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<HTMX as="article" hxGet="/story" hxTrigger="revealed" />);
+    });
+
+    const article = container.firstElementChild;
+    expect(article?.tagName.toLowerCase()).toBe('article');
+    expect(article?.getAttribute('hx-get')).toBe('/story');
+    expect(article?.getAttribute('hx-trigger')).toBe('revealed');
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  test('HtmxBoundary keeps swapped content across parent re-renders', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const onAfterSwap = jest.fn();
+    let rerender: () => void = () => {};
+
+    function Parent() {
+      const [, setCount] = React.useState(0);
+      rerender = () => setCount((c) => c + 1);
+      return (
+        <HtmxBoundary
+          id="panel"
+          hxGet="/panel"
+          initialHTML="<p>Initial</p>"
+          onHtmxAfterSwap={onAfterSwap}
+        />
+      );
+    }
+
+    await act(async () => {
+      root.render(<Parent />);
+    });
+
+    const panel = container.querySelector('#panel') as HTMLElement;
+    expect(panel.getAttribute('hx-get')).toBe('/panel');
+    expect(panel.innerHTML).toBe('<p>Initial</p>');
+    expect(mockHtmx.process).toHaveBeenCalledWith(panel);
+
+    // Simulate an HTMX swap mutating the DOM behind React's back.
+    panel.innerHTML = '<p>Swapped by HTMX</p>';
+    panel.dispatchEvent(new CustomEvent('htmx:afterSwap'));
+    expect(onAfterSwap).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      rerender();
+    });
+
+    expect(panel.innerHTML).toBe('<p>Swapped by HTMX</p>');
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  test('useHtmxRequestState tracks loading and errors', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    let state: { loading: boolean; error: unknown } = {
+      loading: false,
+      error: null,
+    };
+
+    function Form() {
+      const { ref, loading, error } = useHtmxRequestState<HTMLFormElement>();
+      state = { loading, error };
+      return <HTMXForm ref={ref} hxPost="/save" />;
+    }
+
+    await act(async () => {
+      root.render(<Form />);
+    });
+
+    const form = container.firstElementChild as HTMLElement;
+
+    await act(async () => {
+      form.dispatchEvent(new CustomEvent('htmx:beforeRequest'));
+    });
+    expect(state).toEqual({ loading: true, error: null });
+
+    await act(async () => {
+      form.dispatchEvent(
+        new CustomEvent('htmx:afterRequest', {
+          detail: {
+            failed: true,
+            xhr: { status: 500, statusText: 'Server Error' },
+          },
+        }),
+      );
+    });
+    expect(state.loading).toBe(false);
+    expect(state.error).toMatchObject({
+      status: 500,
+      message: 'Server Error',
+    });
 
     await act(async () => {
       root.unmount();
