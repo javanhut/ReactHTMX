@@ -51,6 +51,6 @@
     "jest-environment-jsdom": "^30.4.1",
     "prettier": "^3.6.2",
     "ts-jest": "^29.2.5",
-    "typescript": "^6"
+    "typescript": "^7"
   }
 }
